@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TV do Carro">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="manifest" href="app.webmanifest">
+<title>TV do Carro</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#14213d;color:#fff;font:18px -apple-system,system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 24px}
+h1{margin:8px 0 20px;text-align:center}
+button,input{font:inherit;border:0;border-radius:16px;padding:18px;width:100%}
+button{background:#fca311;color:#14213d;font-weight:700;margin-bottom:12px}
+button.sec{background:#2b3a5e;color:#fff}
+input{background:#fff;color:#000;margin-bottom:12px;text-align:center}
+.tela{max-width:640px;margin:auto;display:none}
+.tela.on{display:block}
+#codigo{font:700 40px ui-monospace,monospace;letter-spacing:4px;text-align:center;margin:8px 0 16px}
+#status{text-align:center;opacity:.8;min-height:24px;margin-bottom:12px}
+#botoes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:sticky;bottom:8px}
+#botoes button{margin:0;font-size:30px}
+#lista{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.video{position:relative}
+.video img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;border:4px solid transparent}
+.video.ativo img{border-color:#fca311}
+.video button{position:absolute;top:4px;right:4px;width:36px;height:36px;padding:0;margin:0;border-radius:18px;background:#000a;color:#fff}
+#tv{display:none;position:fixed;inset:0;background:#000}
+#tv.on{display:block}
+#player{width:100%;height:calc(100% - 56px)}
+#barra{height:56px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:16px}
+#barra button{width:auto;padding:8px 20px;margin:0}
+</style>
+</head>
+<body>
+
+<section class="tela on" id="inicio">
+  <h1>🚗 TV do Carro</h1>
+  <button id="souControle">📱 Este é o controle (iPhone)</button>
+  <button id="souTv" class="sec">📺 Esta é a TV (iPad)</button>
+</section>
+
+<section class="tela" id="parear">
+  <h1>📺 Ligar a TV</h1>
+  <p>Digite o código que aparece no iPhone:</p>
+  <input id="entrada" autocapitalize="characters" autocomplete="off" maxlength="8" placeholder="CÓDIGO">
+  <button id="comecar">▶️ Começar</button>
+  <button class="sec voltar">Voltar</button>
+</section>
+
+<section class="tela" id="controle">
+  <button class="sec semsinal">📴 Sem sinal</button>
+  <div id="status">Conectando…</div>
+  <p style="text-align:center;margin:0">Código da TV</p>
+  <div id="codigo"></div>
+  <input id="link" placeholder="Cole aqui o link do YouTube" autocomplete="off">
+  <button id="adicionar" class="sec">＋ Adicionar vídeo</button>
+  <div id="lista"></div>
+  <div id="botoes">
+    <button data-c="anterior" aria-label="Anterior">⏮</button>
+    <button data-c="pausa" aria-label="Tocar ou pausar">⏯</button>
+    <button data-c="proximo" aria-label="Próximo">⏭</button>
+    <button data-c="mudo" class="sec" aria-label="Ligar ou desligar o som">🔇</button>
+    <button data-c="voltar10" class="sec" aria-label="Voltar 10 segundos">⏪</button>
+    <button data-c="avancar10" class="sec" aria-label="Avançar 10 segundos">⏩</button>
+  </div>
+</section>
+
+<section class="tela" id="offline">
+  <h1>📴 Sem sinal</h1>
+  <p style="text-align:center;font-size:24px">Aperte <b>3 vezes o botão lateral</b> do iPhone<br>e escolha o iPad.</p>
+  <p>Antes: o iPad no roteador do iPhone, com o vídeo baixado já tocando no YouTube.</p>
+  <details><summary>Configurar uma vez, em casa</summary>
+    <p>1. No iPhone: Ajustes › Acessibilidade › Atalho de Acessibilidade.</p>
+    <p>2. Marque <b>Controlar Aparelhos Próximos</b>.</p>
+    <p>3. O iPad precisa estar na mesma conta Apple.</p>
+  </details>
+  <button class="sec" id="fechar">Voltar ao controle</button>
+</section>
+
+<div id="tv">
+  <div id="player"></div>
+  <div id="barra"><span id="tvstatus">Conectando…</span><button id="tocar">▶️ Tocar</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
