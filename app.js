@@ -144,7 +144,7 @@ function iniciarTv(codigo) {
   s.onerror = () => { $('tvstatus').textContent = 'Sem internet. Feche e abra de novo.'; };
   window.onYouTubeIframeAPIReady = () => {
     player = new YT.Player('player', {
-      width: '100%', height: '100%', videoId: fila[0],
+      width: '100%', height: '100%', ...(fila[0] && { videoId: fila[0] }),
       playerVars: { playsinline: 1, rel: 0 },
       events: {
         onReady: () => { pronto = true; informar(); },
@@ -166,6 +166,7 @@ function iniciarTv(codigo) {
 document.querySelector('.semsinal').onclick = () => mostrar('offline');
 $('fechar').onclick = () => mostrar('controle');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+$('trocar').onclick = () => { localStorage.removeItem('papel'); location.reload(); };
 $('tocar').onclick = () => { if (pronto) player.playVideo(); };
 $('souControle').onclick = iniciarControle;
 $('souTv').onclick = () => { $('entrada').value = localStorage.getItem('codigo') || ''; mostrar('parear'); };
