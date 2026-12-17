@@ -11,7 +11,7 @@
 <title>TV do Carro</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#14213d;color:#fff;font:18px -apple-system,system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 24px}
+body{margin:0;background:#14213d;color:#fff;font:18px -apple-system,system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 190px;touch-action:manipulation}
 h1{margin:8px 0 20px;text-align:center}
 button,input{font:inherit;border:0;border-radius:16px;padding:18px;width:100%}
 button{background:#fca311;color:#14213d;font-weight:700;margin-bottom:12px}
@@ -21,7 +21,8 @@ input{background:#fff;color:#000;margin-bottom:12px;text-align:center}
 .tela.on{display:block}
 #codigo{font:700 40px ui-monospace,monospace;letter-spacing:4px;text-align:center;margin:8px 0 16px}
 #status{text-align:center;opacity:.8;min-height:24px;margin-bottom:12px}
-#botoes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:sticky;bottom:8px}
+button:active{filter:brightness(1.4)}
+#botoes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:auto;padding:10px 16px max(10px,env(safe-area-inset-bottom));background:#14213d}
 #botoes button{margin:0;font-size:30px}
 #lista{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .video{position:relative}
@@ -33,6 +34,9 @@ input{background:#fff;color:#000;margin-bottom:12px;text-align:center}
 #player{width:100%;height:calc(100% - 56px)}
 #barra{height:56px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:16px}
 #barra button{width:auto;padding:8px 20px;margin:0}
+#tv.bloqueado #player{height:calc(100% - 140px)}
+#tv.bloqueado #barra{height:140px;flex-direction:column}
+#tv.bloqueado #tocar{font-size:32px;padding:20px 60px}
 </style>
 </head>
 <body>
@@ -46,7 +50,8 @@ input{background:#fff;color:#000;margin-bottom:12px;text-align:center}
 <section class="tela" id="parear">
   <h1>📺 Ligar a TV</h1>
   <p>Digite o código que aparece no iPhone:</p>
-  <input id="entrada" autocapitalize="characters" autocomplete="off" maxlength="8" placeholder="CÓDIGO">
+  <input id="entrada" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="CÓDIGO">
+  <p id="aviso" style="text-align:center"></p>
   <button id="comecar">▶️ Começar</button>
   <button class="sec voltar">Voltar</button>
 </section>
@@ -56,8 +61,8 @@ input{background:#fff;color:#000;margin-bottom:12px;text-align:center}
   <div id="status">Conectando…</div>
   <p style="text-align:center;margin:0">Código da TV</p>
   <div id="codigo"></div>
-  <input id="link" placeholder="Cole aqui o link do YouTube" autocomplete="off">
-  <button id="adicionar" class="sec">＋ Adicionar vídeo</button>
+  <input id="link" placeholder="Link de vídeo ou playlist do YouTube" autocomplete="off">
+  <button id="adicionar" class="sec">＋ Adicionar</button>
   <div id="lista"></div>
   <div id="botoes">
     <button data-c="anterior" aria-label="Anterior">⏮</button>
@@ -84,10 +89,9 @@ input{background:#fff;color:#000;margin-bottom:12px;text-align:center}
 
 <div id="tv">
   <div id="player"></div>
-  <div id="barra"><span id="tvstatus">Conectando…</span><button id="tocar">▶️ Tocar</button></div>
+  <div id="barra"><span id="tvstatus">Conectando…</span><button id="tocar">▶️ Tocar</button><button id="trocartv" class="sec">Trocar</button></div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
