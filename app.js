@@ -165,6 +165,26 @@ function tocarVideo(i, inicio) {
   guardar();
   player.loadVideoById({ videoId: fila[posicao], startSeconds: retomar });
 }
+// Só carrega a lista e lê os vídeos; a partir daí a fila é nossa.
+function abrirPlaylist(list) {
+  clearInterval(pendente);
+  idsNovos = null;
+  player.cuePlaylist({ list, listType: 'playlist' });
+  const limite = Date.now() + 15000;
+  pendente = setInterval(() => {
+    const ids = player.getPlaylist();
+    if (ids && ids.length) {
+      clearInterval(pendente); pendente = null;
+      fila = validos(ids); idsNovos = fila; erros = 0;
+      tocarVideo(0);
+      informar();
+    } else if (Date.now() > limite) {
+      clearInterval(pendente); pendente = null;
+      erroTexto = 'Playlist não abriu. Ela precisa ser "Não listada"';
+      informar();
+    }
+  }, 500);
+}
 function obedecer(m) {
   if (m.c === 'ola') { informar(); return; }
   // só aceita comando desta sessão e em ordem, sem depender do relógio do celular
@@ -184,15 +204,7 @@ function obedecer(m) {
     idsNovos = null;
     guardar();
   } else if (m.c === 'playlist' && /^PL[\w-]+$/.test(m.list)) {
-    pendente = m.list;
-    idsNovos = null;
-    player.loadPlaylist({ list: m.list, listType: 'playlist' });
-    setTimeout(() => {
-      if (pendente !== m.list) return;
-      pendente = null;
-      erroTexto = 'Playlist não abriu. Ela precisa ser "Não listada"';
-      informar();
-    }, 15000);
+    abrirPlaylist(m.list);
   } else if (m.c === 'pausa') {
     if (player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo();
   } else if (m.c === 'proximo') tocarVideo(posicao + 1);
@@ -213,14 +225,6 @@ function aoMudar(e) {
   if (e.data === 1) {
     bloquear(false);
     erros = 0;
-    const ids = pendente && player.getPlaylist();
-    if (ids && ids.length) {
-      pendente = null;
-      fila = validos(ids);
-      idsNovos = fila;
-      tocarVideo(0);
-      return;
-    }
   }
   if (e.data === 0 && !pendente) tocarVideo(posicao + 1);
   informar();
